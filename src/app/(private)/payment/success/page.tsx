@@ -1,16 +1,17 @@
-// client/src/app/(private)/payment/success/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api-client";
 
-export default function PaymentSuccessPage() {
+function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
-  const [statusMessage, setStatusMessage] = useState("Verifying your Stripe payment...");
+  const [statusMessage, setStatusMessage] = useState(
+    "Verifying your Stripe payment..."
+  );
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
@@ -25,11 +26,15 @@ export default function PaymentSuccessPage() {
       .then((res) => {
         if (!active) return;
         setVerified(true);
-        setStatusMessage(res.message || "Payment confirmed and booking recorded!");
+        setStatusMessage(
+          res.message || "Payment confirmed and booking recorded!"
+        );
       })
       .catch((err) => {
         if (!active) return;
-        setStatusMessage(err instanceof Error ? err.message : "Payment verification pending.");
+        setStatusMessage(
+          err instanceof Error ? err.message : "Payment verification pending."
+        );
       });
 
     return () => {
@@ -37,7 +42,9 @@ export default function PaymentSuccessPage() {
     };
   }, [sessionId]);
 
-  const displayedMessage = sessionId ? statusMessage : "Missing Stripe session ID.";
+  const displayedMessage = sessionId
+    ? statusMessage
+    : "Missing Stripe session ID.";
 
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center">
@@ -46,7 +53,9 @@ export default function PaymentSuccessPage() {
         <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
           {verified ? "Booking Confirmed" : "Payment Status"}
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{displayedMessage}</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          {displayedMessage}
+        </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
             href="/dashboard/customer/rentals"
@@ -63,5 +72,19 @@ export default function PaymentSuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-xl px-4 py-20 text-center text-sm text-slate-500">
+          Verifying payment details...
+        </div>
+      }
+    >
+      <PaymentSuccessContent />
+    </Suspense>
   );
 }

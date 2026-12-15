@@ -1,4 +1,3 @@
-// client/src/app/(private)/dashboard/admin/rentals/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -27,24 +26,7 @@ export default function AdminRentalsPage() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  async function loadRentals() {
-    setLoading(true);
-    try {
-      const res = await apiFetch<{ data?: AdminRentalRow[] }>(
-        "/dashboard/admin/rentals",
-        { auth: true }
-      );
-      setRows(res.data ?? []);
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load rentals"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
- useEffect(() => {
+  useEffect(() => {
     let cancelled = false;
 
     async function loadRentals() {
@@ -75,6 +57,7 @@ export default function AdminRentalsPage() {
       cancelled = true;
     };
   }, []);
+
   async function handleStatusChange(
     bookingId: string,
     bookingStatus: BookingStatusOption
@@ -117,7 +100,7 @@ export default function AdminRentalsPage() {
           </p>
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-          {rows.length} Bookings
+          {rows.length} {rows.length === 1 ? "Booking" : "Bookings"}
         </span>
       </div>
 
