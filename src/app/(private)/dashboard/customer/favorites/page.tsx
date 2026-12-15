@@ -1,7 +1,6 @@
-// client/src/app/(private)/dashboard/customer/favorites/page.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
@@ -15,7 +14,7 @@ interface FavoriteEntry {
   createdAt?: string;
 }
 
-export default function CustomerFavoritesPage() {
+function CustomerFavoritesContent() {
   const [favorites, setFavorites] = useState<FavoriteEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -171,5 +170,19 @@ export default function CustomerFavoritesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CustomerFavoritesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          Loading favorites...
+        </div>
+      }
+    >
+      <CustomerFavoritesContent />
+    </Suspense>
   );
 }

@@ -1,5 +1,5 @@
 // client/src/app/(private)/dashboard/layout.tsx
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { Navbar } from "@/components/layout/Navbar";
@@ -26,11 +26,7 @@ function DashboardSidebarNav({ items }: { items: DashboardNavItem[] }) {
   );
 }
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+async function DashboardShell({ children }: { children: ReactNode }) {
   const { session, role } = await requireSession();
   const normalizedRole = (role || "customer").toLowerCase();
 
@@ -106,29 +102,47 @@ export default async function DashboardLayout({
     .map(({ href, label, iconKey }) => ({ href, label, iconKey }));
 
   return (
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <aside className="lg:col-span-3">
+        <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
+            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+              {session.user.name || "User"}
+            </p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {session.user.email}
+            </p>
+            <span className="mt-2 inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold uppercase text-amber-700 dark:text-amber-400">
+              {normalizedRole}
+            </span>
+          </div>
+
+          <DashboardSidebarNav items={visibleLinks} />
+        </div>
+      </aside>
+
+      <main className="lg:col-span-9">{children}</main>
+    </div>
+  );
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <aside className="lg:col-span-3">
-          <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
-              <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                {session.user.name || "User"}
-              </p>
-              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                {session.user.email}
-              </p>
-              <span className="mt-2 inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold uppercase text-amber-700 dark:text-amber-400">
-                {normalizedRole}
-              </span>
-            </div>
-
-            <DashboardSidebarNav items={visibleLinks} />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-slate-500 sm:px-6 lg:px-8">
+            Loading dashboard...
           </div>
-        </aside>
-
-        <main className="lg:col-span-9">{children}</main>
-      </div>
+        }
+      >
+        <DashboardShell>{children}</DashboardShell>
+      </Suspense>
     </div>
   );
 }

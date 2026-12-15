@@ -1,10 +1,11 @@
 // client/src/app/(private)/equipment/[id]/page.tsx
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
 import { EquipmentDetailView } from "@/components/equipment/EquipmentDetailView";
 import type { EquipmentItem } from "@/types/equipment";
 
-export default async function EquipmentDetailPage({
+async function EquipmentDetailContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -24,4 +25,22 @@ export default async function EquipmentDetailPage({
   }
 
   return <EquipmentDetailView equipment={json.data} />;
+}
+
+export default function EquipmentDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-slate-500">
+          Loading equipment details...
+        </div>
+      }
+    >
+      <EquipmentDetailContent params={params} />
+    </Suspense>
+  );
 }

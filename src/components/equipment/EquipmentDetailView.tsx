@@ -32,11 +32,14 @@ export function EquipmentDetailView({ equipment }: { equipment: EquipmentItem })
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-          <img
+        <div className="relative h-96 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
+          <Image
             src={equipment.image}
             alt={equipment.name}
-            className="h-96 w-full object-cover"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+            priority
           />
         </div>
 
