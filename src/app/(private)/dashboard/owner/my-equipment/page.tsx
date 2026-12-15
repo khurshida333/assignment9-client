@@ -1,4 +1,3 @@
-// client/src/app/(private)/dashboard/owner/my-equipment/page.tsx
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -25,25 +24,36 @@ export default function MyEquipmentPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editTerms, setEditTerms] = useState("");
 
-  async function loadMyEquipment() {
-    setLoading(true);
-    try {
-      const res = await apiFetch<{ data?: EquipmentItem[] }>(
-        "/dashboard/owner/equipment",
-        { auth: true }
-      );
-      setItems(res.data ?? []);
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load your equipment"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    void loadMyEquipment();
+    let cancelled = false;
+
+    async function fetchEquipment() {
+      try {
+        const res = await apiFetch<{ data?: EquipmentItem[] }>(
+          "/dashboard/owner/equipment",
+          { auth: true }
+        );
+        if (!cancelled) {
+          setItems(res.data ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          toast.error(
+            err instanceof Error ? err.message : "Failed to load your equipment"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void fetchEquipment();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function openEditModal(item: EquipmentItem) {
