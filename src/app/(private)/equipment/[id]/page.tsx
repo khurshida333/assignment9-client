@@ -1,0 +1,27 @@
+// client/src/app/(private)/equipment/[id]/page.tsx
+import { notFound } from "next/navigation";
+import { requireSession } from "@/lib/session";
+import { EquipmentDetailView } from "@/components/equipment/EquipmentDetailView";
+import type { EquipmentItem } from "@/types/equipment";
+
+export default async function EquipmentDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requireSession();
+  const { id } = await params;
+
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+  const res = await fetch(`${apiUrl}/equipment/${id}`, { cache: "no-store" });
+  if (!res.ok) {
+    notFound();
+  }
+
+  const json = (await res.json()) as { data?: EquipmentItem };
+  if (!json.data) {
+    notFound();
+  }
+
+  return <EquipmentDetailView equipment={json.data} />;
+}
