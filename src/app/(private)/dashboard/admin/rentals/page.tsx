@@ -44,10 +44,37 @@ export default function AdminRentalsPage() {
     }
   }
 
-  useEffect(() => {
-    void loadRentals();
-  }, []);
+ useEffect(() => {
+    let cancelled = false;
 
+    async function loadRentals() {
+      try {
+        const res = await apiFetch<{ data?: AdminRentalRow[] }>(
+          "/dashboard/admin/rentals",
+          { auth: true }
+        );
+        if (!cancelled) {
+          setRows(res.data ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          toast.error(
+            err instanceof Error ? err.message : "Failed to load rentals"
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadRentals();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   async function handleStatusChange(
     bookingId: string,
     bookingStatus: BookingStatusOption
