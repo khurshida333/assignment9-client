@@ -5,6 +5,8 @@ import { requireSession } from "@/lib/session";
 import { EquipmentDetailView } from "@/components/equipment/EquipmentDetailView";
 import type { EquipmentItem } from "@/types/equipment";
 
+export const instant = false;
+
 async function EquipmentDetailContent({
   params,
 }: {

@@ -1,6 +1,14 @@
-// client/src/components/layout/Footer.tsx
+//src/components/layout/Footer.tsx
+import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Wrench } from "lucide-react";
+
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
 
 export function Footer() {
   return (
@@ -39,13 +47,12 @@ export function Footer() {
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Follow Us</h3>
           <div className="mt-3 flex items-center gap-3">
-            {/* Updated X brand logo */}
             <a
               href="https://x.com"
               target="_blank"
               rel="noreferrer"
               aria-label="X"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 text-slate-300 hover:border-amber-500 hover:text-white transition"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 text-slate-300 transition hover:border-amber-500 hover:text-white"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -55,7 +62,11 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} GearGrid Equipment Rental Platform. All rights reserved.
+        ©{" "}
+        <Suspense fallback="2026">
+          <CopyrightYear />
+        </Suspense>{" "}
+        GearGrid Equipment Rental Platform. All rights reserved.
       </div>
     </footer>
   );

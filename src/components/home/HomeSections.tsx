@@ -1,4 +1,3 @@
-// client/src/components/home/HomeSections.tsx
 "use client";
 
 import Image from "next/image";
@@ -89,6 +88,10 @@ interface HomeSectionsProps {
 export function HomeSections({ featuredEquipment }: HomeSectionsProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
+
+  const ownerDashboardHref = session?.user
+    ? "/dashboard"
+    : `/login?callbackUrl=${encodeURIComponent("/dashboard")}`;
 
   function handleViewDetails(equipmentId: string) {
     const target = `/equipment/${equipmentId}`;
@@ -427,7 +430,7 @@ export function HomeSections({ featuredEquipment }: HomeSectionsProps) {
           </div>
           <div className="mt-6 sm:mt-0">
             <Link
-              href="/dashboard"
+              href={ownerDashboardHref}
               className="inline-block rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition"
             >
               Open Owner Dashboard
