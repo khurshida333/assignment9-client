@@ -33,8 +33,8 @@ export function EquipmentDetailView({ equipment }: { equipment: EquipmentItem })
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid items-start gap-10 lg:grid-cols-2">
-        <div className="group relative h-[360px] sm:h-[430px] overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100/90 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
-          <div className="relative h-full w-full">
+        <div className="group flex h-[380px] sm:h-[450px] flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100/90 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+          <div className="relative min-h-0 flex-1 w-full">
             <Image
               src={equipment.image}
               alt={equipment.name}
@@ -49,7 +49,7 @@ export function EquipmentDetailView({ equipment }: { equipment: EquipmentItem })
             />
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="mt-4 flex shrink-0 items-center justify-between gap-2 pt-1">
             <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-xs backdrop-blur-xs dark:bg-slate-800/90 dark:text-slate-300">
               {equipment.brand} · {equipment.condition}
             </span>
