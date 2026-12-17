@@ -1,4 +1,5 @@
 // client/src/app/(private)/equipment/[id]/page.tsx
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/session";
@@ -15,8 +16,15 @@ async function EquipmentDetailContent({
   await requireSession();
   const { id } = await params;
 
+  const cookieStore = await cookies();
+  const token = cookieStore.get("access_token")?.value;
+
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
-  const res = await fetch(`${apiUrl}/equipment/${id}`, { cache: "no-store" });
+  const res = await fetch(`${apiUrl}/equipment/${id}`, {
+    cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
   if (!res.ok) {
     notFound();
   }
