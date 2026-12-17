@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Heart, MapPin, ShieldCheck } from "lucide-react";
+import { Heart, MapPin, Maximize2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 import { BookingModal } from "./BookingModal";
@@ -12,6 +12,7 @@ import type { EquipmentItem } from "@/types/equipment";
 export function EquipmentDetailView({ equipment }: { equipment: EquipmentItem }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [savingFav, setSavingFav] = useState(false);
+  const [fitMode, setFitMode] = useState<"contain" | "cover">("contain");
 
   async function handleAddFavorite() {
     setSavingFav(true);
@@ -31,16 +32,39 @@ export function EquipmentDetailView({ equipment }: { equipment: EquipmentItem })
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div className="relative h-96 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-          <Image
-            src={equipment.image}
-            alt={equipment.name}
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-            priority
-          />
+      <div className="grid items-start gap-10 lg:grid-cols-2">
+        <div className="group relative h-[360px] sm:h-[430px] overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100/90 p-6 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+          <div className="relative h-full w-full">
+            <Image
+              src={equipment.image}
+              alt={equipment.name}
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className={
+                fitMode === "contain"
+                  ? "object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                  : "object-cover rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+              }
+              priority
+            />
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-xs backdrop-blur-xs dark:bg-slate-800/90 dark:text-slate-300">
+              {equipment.brand} · {equipment.condition}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setFitMode((prev) => (prev === "contain" ? "cover" : "contain"))
+              }
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-xs backdrop-blur-xs hover:bg-white dark:bg-slate-800/90 dark:text-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              <Maximize2 className="h-3 w-3" />
+              {fitMode === "contain" ? "Full Frame" : "Fill Frame"}
+            </button>
+          </div>
         </div>
 
         <div className="space-y-6">
