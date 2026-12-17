@@ -1,7 +1,7 @@
 // client/src/app/(private)/equipment/[id]/page.tsx
-import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import jwt from "jsonwebtoken";
 import { requireSession } from "@/lib/session";
 import { EquipmentDetailView } from "@/components/equipment/EquipmentDetailView";
 import type { EquipmentItem } from "@/types/equipment";
@@ -13,11 +13,22 @@ async function EquipmentDetailContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireSession();
+  const { session, role } = await requireSession();
   const { id } = await params;
 
-  const cookieStore = await cookies();
-  const token = cookieStore.get("access_token")?.value;
+  const secret = process.env.JWT_SECRET;
+  const token =
+    secret && session?.user
+      ? jwt.sign(
+          {
+            sub: session.user.id,
+            email: session.user.email,
+            role: role.toLowerCase(),
+          },
+          secret,
+          { expiresIn: "2h" }
+        )
+      : null;
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
   const res = await fetch(`${apiUrl}/equipment/${id}`, {
