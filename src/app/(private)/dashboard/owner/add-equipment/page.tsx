@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
@@ -18,8 +18,12 @@ const CATEGORIES = [
   "Event Equipment",
 ] as const;
 
+const DEFAULT_TERMS =
+  "Renter is responsible for safe operation, routine care, and timely return.";
+
 export default function AddEquipmentPage() {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -32,11 +36,27 @@ export default function AddEquipmentPage() {
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
   const [image, setImage] = useState("");
-  const [terms, setTerms] = useState(
-    "Renter is responsible for safe operation, routine care, and timely return."
-  );
+  const [terms, setTerms] = useState(DEFAULT_TERMS);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  function resetForm() {
+    setName("");
+    setDescription("");
+    setCategory(CATEGORIES[0]);
+    setLocation("");
+    setRentalPrice("");
+    setRentalType("Daily");
+    setAvailableQuantity("1");
+    setCondition("Like New");
+    setBrand("");
+    setModel("");
+    setImage("");
+    setTerms(DEFAULT_TERMS);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
 
   async function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -94,6 +114,7 @@ export default function AddEquipmentPage() {
         }),
       });
 
+      resetForm();
       toast.success("Equipment submitted! Status is pending admin approval.");
       router.push("/dashboard/owner/my-equipment");
       router.refresh();
@@ -101,6 +122,7 @@ export default function AddEquipmentPage() {
       toast.error(
         err instanceof Error ? err.message : "Failed to create equipment listing."
       );
+    } finally {
       setSubmitting(false);
     }
   }
@@ -112,14 +134,21 @@ export default function AddEquipmentPage() {
           Add Equipment
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          New listings start with <span className="font-semibold text-amber-600 dark:text-amber-400">pending</span> status until approved by an Admin.
+          New listings start with{" "}
+          <span className="font-semibold text-amber-600 dark:text-amber-400">
+            pending
+          </span>{" "}
+          status until approved by an Admin.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="eq-name" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-name"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Equipment Name
             </label>
             <input
@@ -134,7 +163,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-category" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-category"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Category
             </label>
             <select
@@ -152,7 +184,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-location" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-location"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Location
             </label>
             <input
@@ -168,7 +203,10 @@ export default function AddEquipmentPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="eq-price" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="eq-price"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
                 Rental Price ($)
               </label>
               <input
@@ -185,7 +223,10 @@ export default function AddEquipmentPage() {
             </div>
 
             <div>
-              <label htmlFor="eq-rental-type" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="eq-rental-type"
+                className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
                 Rental Type
               </label>
               <select
@@ -202,7 +243,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-qty" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-qty"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Available Quantity
             </label>
             <input
@@ -217,7 +261,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-condition" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-condition"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Condition
             </label>
             <input
@@ -232,7 +279,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-brand" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-brand"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Brand
             </label>
             <input
@@ -247,7 +297,10 @@ export default function AddEquipmentPage() {
           </div>
 
           <div>
-            <label htmlFor="eq-model" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label
+              htmlFor="eq-model"
+              className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
               Model
             </label>
             <input
@@ -263,7 +316,10 @@ export default function AddEquipmentPage() {
         </div>
 
         <div>
-          <label htmlFor="eq-image" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <label
+            htmlFor="eq-image"
+            className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+          >
             Equipment Photo URL or imgbb Upload
           </label>
           <input
@@ -277,6 +333,7 @@ export default function AddEquipmentPage() {
           />
           <div className="mt-2 flex items-center gap-3">
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
               disabled={uploadingPhoto}
@@ -300,7 +357,10 @@ export default function AddEquipmentPage() {
         </div>
 
         <div>
-          <label htmlFor="eq-description" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <label
+            htmlFor="eq-description"
+            className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+          >
             Description
           </label>
           <textarea
@@ -315,7 +375,10 @@ export default function AddEquipmentPage() {
         </div>
 
         <div>
-          <label htmlFor="eq-terms" className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+          <label
+            htmlFor="eq-terms"
+            className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+          >
             Rental Terms and Conditions
           </label>
           <textarea
