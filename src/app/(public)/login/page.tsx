@@ -3,13 +3,12 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const rawCallback = searchParams.get("callbackUrl") || "/dashboard";
   const callbackUrl = rawCallback.startsWith("/") ? rawCallback : "/dashboard";
@@ -23,18 +22,19 @@ function LoginForm() {
     setSubmitting(true);
 
     try {
-      const result = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email: email.trim(),
         password,
       });
 
-      if (result.error) {
-        throw new Error(result.error.message || "Invalid email or password");
+      if (error) {
+        toast.error(error.message || "Invalid email or password");
+        setSubmitting(false);
+        return;
       }
 
-      toast.success("Signed in successfully!");
-      router.push(callbackUrl);
-      router.refresh();
+      toast.success("Logged in successfully!");
+      window.location.href = callbackUrl || "/dashboard";
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed");
       setSubmitting(false);

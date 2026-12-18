@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Menu, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -11,7 +11,6 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -23,10 +22,12 @@ export function Navbar() {
   ];
 
   async function handleLogout() {
-    await authClient.signOut();
-    toast.success("Logged out successfully.");
-    router.push("/");
-    router.refresh();
+    try {
+      await authClient.signOut();
+      toast.success("Logged out");
+    } finally {
+      window.location.replace("/");
+    }
   }
 
   return (
@@ -148,7 +149,7 @@ export function Navbar() {
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    handleLogout();
+                    void handleLogout();
                   }}
                   className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-200"
                 >
