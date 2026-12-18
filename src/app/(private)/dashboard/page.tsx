@@ -236,22 +236,24 @@ export default function DashboardOverviewPage() {
             <div className="mt-6 flex h-56 items-end gap-4 border-b border-slate-200 pb-3 dark:border-slate-800">
               {stats.monthlySeries.map((point) => {
                 const heightPct = Math.max(
-                  10,
+                  12,
                   Math.round((point.revenue / maxRevenue) * 100)
                 );
                 return (
                   <div
                     key={point.month}
-                    className="flex flex-1 flex-col items-center gap-2"
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-2"
                   >
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                      ${point.revenue.toFixed(0)}
+                      ${point.revenue.toFixed(2)}
                     </span>
-                    <div
-                      style={{ height: `${heightPct}%` }}
-                      title={`${point.month}: $${point.revenue.toFixed(2)} (${point.bookings} bookings)`}
-                      className="w-full max-w-14 rounded-t-lg bg-amber-500 transition-all hover:bg-amber-400"
-                    />
+                    <div className="flex h-32 w-full max-w-14 items-end">
+                      <div
+                        style={{ height: `${heightPct}%` }}
+                        title={`${point.month}: $${point.revenue.toFixed(2)} (${point.bookings} bookings)`}
+                        className="w-full rounded-t-lg bg-amber-500 transition-all hover:bg-amber-400"
+                      />
+                    </div>
                     <div className="text-center">
                       <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                         {point.month}
