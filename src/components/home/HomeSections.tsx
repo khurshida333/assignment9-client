@@ -1,3 +1,4 @@
+//client/src/components/home/HomeSections.tsx
 "use client";
 
 import Image from "next/image";
@@ -89,9 +90,20 @@ export function HomeSections({ featuredEquipment }: HomeSectionsProps) {
   const router = useRouter();
   const { data: session } = authClient.useSession();
 
-  const ownerDashboardHref = session?.user
-    ? "/dashboard"
-    : `/login?callbackUrl=${encodeURIComponent("/dashboard")}`;
+  const sessionRole = (
+    (session?.user as { role?: string } | undefined)?.role ?? ""
+  ).toLowerCase();
+
+  const ownerCtaHref = !session?.user
+    ? `/login?callbackUrl=${encodeURIComponent("/dashboard/become-owner")}`
+    : sessionRole === "customer"
+    ? "/dashboard/become-owner"
+    : "/dashboard";
+
+  const ownerCtaLabel =
+    session?.user && sessionRole === "customer"
+      ? "Become an Owner"
+      : "Open Owner Dashboard";
 
   function handleViewDetails(equipmentId: string) {
     const target = `/equipment/${equipmentId}`;
@@ -430,10 +442,10 @@ export function HomeSections({ featuredEquipment }: HomeSectionsProps) {
           </div>
           <div className="mt-6 sm:mt-0">
             <Link
-              href={ownerDashboardHref}
+              href={ownerCtaHref}
               className="inline-block rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400 transition"
             >
-              Open Owner Dashboard
+              {ownerCtaLabel}
             </Link>
           </div>
         </div>

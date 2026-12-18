@@ -1,9 +1,9 @@
-// client/src/app/(private)/dashboard/page.tsx
+//client/src/app/(private)/dashboard/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, Heart, UserCircle } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarCheck2, Heart, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api-client";
 
@@ -131,7 +131,7 @@ export default function DashboardOverviewPage() {
             ))}
           </div>
         ) : role === "customer" ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <Link
               href="/dashboard/customer/rentals"
               className="group rounded-xl border border-slate-200 bg-slate-50 p-5 hover:border-amber-500 dark:border-slate-800 dark:bg-slate-950 transition"
@@ -177,6 +177,22 @@ export default function DashboardOverviewPage() {
               </p>
               <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                 Edit Profile <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/become-owner"
+              className="group rounded-xl border border-amber-500/40 bg-amber-500/5 p-5 hover:border-amber-500 dark:bg-amber-500/10 transition"
+            >
+              <Briefcase className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+              <h2 className="mt-3 font-bold text-slate-900 dark:text-white">
+                Become an Owner
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Submit verification details to request Owner role approval from an Admin.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                Request Role Switch <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>
           </div>

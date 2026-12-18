@@ -1,4 +1,4 @@
-// client/src/app/(private)/dashboard/layout.tsx
+//client/src/app/(private)/dashboard/layout.tsx
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
@@ -34,9 +34,11 @@ async function DashboardShell({ children }: { children: ReactNode }) {
     { href: "/dashboard", label: "Overview", iconKey: "overview", roles: ["customer", "owner", "admin"] },
     { href: "/dashboard/customer/rentals", label: "My Rentals", iconKey: "rentals", roles: ["customer", "admin"] },
     { href: "/dashboard/customer/favorites", label: "Favorites", iconKey: "favorites", roles: ["customer", "admin"] },
+    { href: "/dashboard/become-owner", label: "Become an Owner", iconKey: "becomeOwner", roles: ["customer"] },
     { href: "/dashboard/owner/add-equipment", label: "Add Equipment", iconKey: "addEquipment", roles: ["owner", "admin"] },
     { href: "/dashboard/owner/my-equipment", label: "My Equipment", iconKey: "myEquipment", roles: ["owner", "admin"] },
     { href: "/dashboard/owner/rentals", label: "My Equipment Rental", iconKey: "rentals", roles: ["owner", "admin"] },
+    { href: "/dashboard/admin/role-requests", label: "Role Requests", iconKey: "roleRequests", roles: ["admin"] },
     { href: "/dashboard/admin/users", label: "All Users", iconKey: "users", roles: ["admin"] },
     { href: "/dashboard/admin/equipment", label: "All Equipment", iconKey: "adminEquipment", roles: ["admin"] },
     { href: "/dashboard/admin/rentals", label: "All Rentals", iconKey: "rentals", roles: ["admin"] },
